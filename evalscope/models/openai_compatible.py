@@ -1,5 +1,5 @@
 import os
-from openai import APIStatusError, BadRequestError, OpenAI, PermissionDeniedError, UnprocessableEntityError
+from openai import APIStatusError, AzureOpenAI, BadRequestError, OpenAI, PermissionDeniedError, UnprocessableEntityError
 from openai._types import NOT_GIVEN
 from openai.types.chat import ChatCompletion
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -49,16 +49,24 @@ class OpenAICompatibleAPI(ModelAPI):
         # use service prefix to lookup base_url
         self.base_url = base_url or os.environ.get('EVALSCOPE_BASE_URL', None)
         assert self.base_url, f'Base URL for {model_name} not found'
+        if 'azure' in self.base_url:                              #feat: support azure openai by parsing api version from model name, which is expected to be in the format of "azure/{api_version}:{model_name}"
+            api_version,self.model_name=self.model_name.split(':')
+            self.client = AzureOpenAI(
+                api_key=self.api_key,
+                api_version=api_version,
+                azure_endpoint=self.base_url,
+                **model_args,
+            )
+        else:
+            # remove trailing slash from base_url
+            self.base_url = self.base_url.rstrip('/').removesuffix('/chat/completions')
 
-        # remove trailing slash from base_url
-        self.base_url = self.base_url.rstrip('/').removesuffix('/chat/completions')
-
-        # create http client
-        self.client = OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url,
-            **model_args,
-        )
+            # create http client
+            self.client = OpenAI(
+                api_key=self.api_key,
+                base_url=self.base_url,
+                **model_args,
+            )
 
     def generate(
         self,
