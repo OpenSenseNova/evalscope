@@ -1,0 +1,68 @@
+eval_backend: Native
+dataset_dir: /mnt/afs/share_data/modelscope
+eval_type: openai_api
+eval_batch_size: 128
+api_url: http://app-d6dc7b924842484aa84904fb90e00b77.ns-devoversea-d41e68bd.svc.cluster.local:8000/v1/
+model: mid
+datasets:
+  # - chartqa
+  - infovqa
+  - ocr_bench_v2
+  - hallusion_bench
+  - mmmu
+  - mmmu_pro
+  - math_vista
+  - math_vision
+  - gpqa_diamond
+  - ifeval
+  - mmlu
+  - mmlu_pro
+  - mmlu_redux
+  - mm_star
+  - mm_bench
+  # - super_gpqa
+  # - ifbench
+  # - aa_lcr
+  # - hle
+  # - hmmt25
+  # - piqa
+  # - poly_math
+  # - zerobench
+  # - real_world_qa
+  # - simple_vqa
+  # - omni_doc_bench
+  # - ai2d
+  # - ocr_bench
+  # - bfcl_v4
+  # - ceval
+  # - swe_bench_verified #物理机测试，需要docker环境
+  # - terminal_bench_v2 #物理机测试，需要docker环境
+dataset_args:
+  remove_until: </think>
+ignore_errors: true
+generation_config:
+  stream: false
+  temperature: 1.0
+  timeout: 600
+  max_tokens: 81920
+  top_p: 0.95
+  presence_penalty: 1.5
+  extra_body:
+    top_k: 20
+    chat_template_kwargs:
+      enable_thinking: true
+
+
+judge_worker_num: 32
+judge_model_args: {
+  "api_key" : "",
+  "api_url" : "",
+  "model_id" : "gpt-4o-mini-2024-07-18",
+  "generation_config":{
+    "max_tokens" : 4096,
+    "timeout": 300
+  }
+}
+use_cache: results/
+work_dir: results/
+# no_timestamp: true

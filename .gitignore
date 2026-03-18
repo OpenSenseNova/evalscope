@@ -163,3 +163,4 @@ Tool/
 docs/zh/learn/
 examples/api_test/
 .qoder
+examples/sensetime_demo/results/*
