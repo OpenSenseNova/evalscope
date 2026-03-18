@@ -2,6 +2,7 @@
 """
 Run evaluation for LLMs.
 """
+from collections import OrderedDict
 import os
 from argparse import Namespace
 from datetime import datetime
@@ -181,9 +182,15 @@ def evaluate_model(task_config: TaskConfig, outputs: OutputsStructure) -> dict:
     model = LazyModel(task_config=task_config)
     # Initialize evaluators for each dataset
     evaluators: List[Evaluator] = []
+    remove_until=task_config.dataset_args.get("remove_until",None)
+
     for dataset_name in task_config.datasets:
         # Create evaluator for each dataset
         benchmark = get_benchmark(dataset_name, task_config)
+        if remove_until:
+            if benchmark.filters is None:
+                benchmark._benchmark_meta.filters={}
+            benchmark._benchmark_meta.filters['remove_until']=remove_until
         evaluator = create_evaluator(
             benchmark=benchmark,
             model=model,
