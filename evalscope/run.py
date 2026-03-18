@@ -182,7 +182,7 @@ def evaluate_model(task_config: TaskConfig, outputs: OutputsStructure) -> dict:
     model = LazyModel(task_config=task_config)
     # Initialize evaluators for each dataset
     evaluators: List[Evaluator] = []
-    remove_until=task_config.dataset_args.get("remove_until",None)
+    remove_until=task_config.dataset_args.get("remove_until",None) #feat: support remove_until for evaluation, 
 
     for dataset_name in task_config.datasets:
         # Create evaluator for each dataset

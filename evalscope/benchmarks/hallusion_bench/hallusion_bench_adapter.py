@@ -185,5 +185,11 @@ class HallusionBenchAdapter(VisionLanguageAdapter):
                     num=overall[metric]['num'],
                 )
             )
-
+        mean_score = sum(overall[metric]['score'] for metric in ['aAcc', 'fAcc', 'qAcc']) / 3 #feat: add overall mean score for main metric
+        outputs.insert(0, AggScore(
+            score=mean_score,
+            metric_name='score',
+            aggregation_name='Overall_mean',
+            num=overall['aAcc']['num'],  # total number of samples
+        ))
         return outputs
