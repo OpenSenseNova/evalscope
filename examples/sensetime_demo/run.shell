@@ -1,3 +1,40 @@
+cd "$(dirname "$0")"
 export MODELSCOPE_CACHE="/mnt/afs/share_data/modelscope/"
 export LMUData="/mnt/afs/share_data/benchmark/LMUData/"
 export NLTK_DATA="/mnt/afs/wanghongli/codes/infer/vlmeval/data/nltk_data"
+python_path="/mnt/afs/wanghongli/.conda/envs/py312eval/bin/python"
+
+# 优先使用本地 evalscope 副本
+# export PYTHONPATH="/mnt/afs/baizhengqi/code/eval/result/eval_scope/evalscope:${PYTHONPATH}"
+
+# Usage:
+#   ./eval_all.sh [model] [api_url] [eval_batch_size]
+# 如果某个参数不想修改，对应位置留空即可，例如：
+#   ./eval_all.sh "" "http://new-api-url" 64
+
+# model_arg="$1" #模型名称
+# api_url_arg="$2" #api地址 格式为 http://app-xxxxxxx.xxxxx.cluster.local:8000/v1/
+# eval_batch_size_arg="$3" #并发数
+
+# config_path="./config.yaml"
+
+# if [ -n "$model_arg" ] || [ -n "$api_url_arg" ] || [ -n "$eval_batch_size_arg" ]; then
+#   /usr/bin/env "$python_path" -u ./update_config.py "$model_arg" "$api_url_arg" "$eval_batch_size_arg" "$config_path"
+# fi
+
+# 从 config.yaml 中读取 api_url，并用 curl 测试连通性
+# api_url=$(/usr/bin/env "$python_path" -u ./get_api_url.py "$config_path")
+
+# echo "检查 API 连通性: $api_url"
+# while true; do
+# if curl -sSf -m 5 "$api_url" > /dev/null; then
+#     echo "API 可访问，开始执行评测脚本。"
+#     break
+# else
+#     echo "API 暂不可访问，10 秒后重试..."
+#     sleep 10
+# fi
+# done
+
+/usr/bin/env "$python_path" -u ./es.py
+/usr/bin/env "$python_path" -u ./collect_scores.py
