@@ -99,7 +99,7 @@ MMMU-PRO is an enhanced multimodal benchmark designed to rigorously assess the g
             'dataset_format': {
                 'type': 'str',
                 'description': f'Dataset format variant. Choices: {DATASET_FORMATS}.',
-                'value': 'standard (4 options)',
+                'value': 'standard (10 options)', #feat: 'vision' format is more challenging and better for evaluating multimodal understanding, but 'standard (10 options)' is the default for a more traditional evaluation.
                 'choices': DATASET_FORMATS
             }
         }
@@ -130,11 +130,12 @@ class MMMUPROAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         if self.dataset_format == 'vision':
             letters = ','.join(answer_character(i) for i in range(len(answers_list)))
             input_text = VISION_PROMPT.format(letters=letters)
-            content_list: List[Content] = [ContentText(text=input_text)]
+            content_list: List[Content] = []
 
             image = record.get('image')
             if image:
                 content_list.append(ContentImage(image=bytes_to_base64(image['bytes'], format='png', add_header=True)))
+            content_list.append(ContentText(text=input_text))
         else:
             # Prepare image map
             image_map: Dict[int, str] = {}
