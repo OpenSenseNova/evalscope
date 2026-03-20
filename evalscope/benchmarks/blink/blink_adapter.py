@@ -74,13 +74,14 @@ class BLINKAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
     def record_to_sample(self, record: Dict[str, Any]) -> Sample:
         choices = record.get('choices')
         input_text = MULT_CHOICE_PROMPT.format(question=record['prompt'], letters=format_letter_choices(choices))
-        content_list: List[Content] = [ContentText(text=input_text)]
+        content_list: List[Content] = []
 
         for i in range(1, self.MAX_IMAGES + 1):
             image = record.get(f'image_{i}')
             if image:
                 image_base64 = bytes_to_base64(image['bytes'], format='jpeg', add_header=True)
                 content_list.append(ContentImage(image=image_base64))
+        content_list.append(ContentText(text=input_text))
 
         label_answer = record['answer'].strip('(').strip(')')
         return Sample(input=[ChatMessageUser(content=content_list)], choices=choices, target=label_answer)

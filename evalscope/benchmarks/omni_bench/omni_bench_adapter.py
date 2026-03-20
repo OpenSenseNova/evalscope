@@ -86,7 +86,7 @@ class OmniBenchAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         answer_char = chr(ord('A') + options.index(answer))
 
         input_text = prompt(question=question, choices=options, template=MULT_CHOICE_PROMPT)
-        content_list: List[Content] = [ContentText(text=input_text)]
+        content_list: List[Content] = []
 
         if self.use_image:
             image_base64 = bytes_to_base64(record['image']['bytes'], format='png', add_header=True)
@@ -103,6 +103,7 @@ class OmniBenchAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         else:
             alt_audio = record['audio content']
             content_list.append(ContentText(text=f'[Audio Alternative Text]: {alt_audio}'))
+        content_list.append(ContentText(text=input_text))
 
         return Sample(
             input=[ChatMessageUser(content=content_list)],

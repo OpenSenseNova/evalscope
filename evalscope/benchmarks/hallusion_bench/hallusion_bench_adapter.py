@@ -64,11 +64,12 @@ class HallusionBenchAdapter(VisionLanguageAdapter):
     def record_to_sample(self, record: Dict[str, Any]) -> Sample:
 
         input_text = self.prompt_template.format(question=record['question'])
-        content_list: List[Content] = [ContentText(text=input_text)]
+        content_list: List[Content] = []
         image = record.get('image')
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='png', add_header=True)
             content_list.append(ContentImage(image=image_base64))
+        content_list.append(ContentText(text=input_text))
         answer = 'NO' if record['gt_answer'] == '0' else 'YES'
         return Sample(
             input=[ChatMessageUser(content=content_list)],

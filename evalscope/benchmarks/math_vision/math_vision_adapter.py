@@ -119,18 +119,19 @@ class MathVisionAdapter(VisionLanguageAdapter):
                     - content_list (list): A list of content elements (text and images).
                     - answers_list (list): A list of possible answers (for multiple-choice questions).
         """
-        question: str = record['question']
-        if question_type == 'multi_choice':
-            answers_list = record['options']
-            input_text = prompt(question=question, choices=answers_list, template=MULT_CHOICE_PROMPT)
-            content_list: List[Content] = [ContentText(text=input_text)]
-        else:
-            answers_list: List[str] = []
-            content_list: List[Content] = [ContentText(text=OPEN_PROMPT.format(question=question))]
+        content_list: List[Content] = []
         image = record['decoded_image']
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='jpg', add_header=True)
             content_list.append(ContentImage(image=image_base64))
+        question: str = record['question']
+        if question_type == 'multi_choice':
+            answers_list = record['options']
+            input_text = prompt(question=question, choices=answers_list, template=MULT_CHOICE_PROMPT)
+            content_list.append(ContentText(text=input_text))
+        else:
+            answers_list: List[str] = []
+            content_list.append(ContentText(text=OPEN_PROMPT.format(question=question)))
         return content_list, answers_list
 
     def extract_answer(self, prediction: str, task_state):

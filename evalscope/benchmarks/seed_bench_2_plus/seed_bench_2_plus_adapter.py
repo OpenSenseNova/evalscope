@@ -69,11 +69,12 @@ class SeedBench2PlusAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         question = record['question']
         answers_list = [record['choice_A'], record['choice_B'], record['choice_C'], record['choice_D']]
         input_text = prompt(question=question, choices=answers_list, template=self.prompt_template)
-        content_list: List[Content] = [ContentText(text=input_text)]
+        content_list: List[Content] = []
         image = record['image']
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='png', add_header=True)
             content_list.append(ContentImage(image=image_base64))
+        content_list.append(ContentText(text=input_text))
         metadata = {
             'data_id': record['data_id'],
             'question_id': record['question_id'],

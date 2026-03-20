@@ -64,11 +64,12 @@ class Ai2dAdapter(VisionLanguageAdapter):
     def record_to_sample(self, record: Dict[str, Any]) -> Sample:
         answers_list: list[str] = record['options']
         input_text = prompt(question=record['question'], choices=answers_list, template=self.prompt_template)
-        content_list: list[Content] = [ContentText(text=input_text)]
+        content_list: List[Content] = []
         image = record.get('image')
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='png', add_header=True)
             content_list.append(ContentImage(image=image_base64))
+        content_list.append(ContentText(text=input_text))
 
         label_answer = chr(int(record['answer']) + ord('A'))
 
