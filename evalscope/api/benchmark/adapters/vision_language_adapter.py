@@ -29,20 +29,17 @@ class VisionLanguageAdapter(DefaultDataAdapter):
         last_end = 0
 
         for match in re.finditer(pattern, text):
-            
-            text_segment=''
+            # Add text before the image placeholder
             if match.start() > last_end:
                 text_segment = text[last_end:match.start()]
-
+                if text_segment.strip():
+                    content_list.append(ContentText(text=text_segment))
 
             # Add the image
             image_num = int(match.group(1))
             if image_num in image_map:
                 content_list.append(ContentImage(image=image_map[image_num]))
 
-            if text_segment !='':   #feat: Add text after the image placeholder
-                if text_segment.strip():
-                    content_list.append(ContentText(text=text_segment))
             last_end = match.end()
 
         # Add remaining text after last image
