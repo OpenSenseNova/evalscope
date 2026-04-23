@@ -213,18 +213,51 @@ def evaluate_model(task_config: TaskConfig, outputs: OutputsStructure) -> dict:
         pipeline='eval',
         total_count=compute_eval_total_count(task_config),
     )
+
+    # Allow inference of dataset N+1 to start while dataset N is still being
+    # scored by running each evaluator.eval() in a thread pool. max_workers=2
+    # yields the desired pipeline (one inferring, one scoring). Override via
+    # env var EVAL_PARALLEL_WORKERS if a deeper pipeline is desired.
+    max_workers = int(os.environ.get('EVAL_PARALLEL_WORKERS', '2'))
+    max_workers = max(1, min(max_workers, len(evaluators)))
+
     # Run evaluation for each evaluator (outermost progress stage)
     with tracker_ctx:
         with tqdm(
-            evaluators,
-            desc='Running[eval]',
             total=len(evaluators),
+            desc='Running[eval]',
             unit='benchmark',
             logger=logger,
         ) as pbar:
-            for evaluator in pbar:
-                res_dict = evaluator.eval()
-                eval_results[evaluator.benchmark_name] = res_dict
+            if max_workers == 1 or len(evaluators) == 1:
+                for evaluator in evaluators:
+                    res_dict = evaluator.eval()
+                    eval_results[evaluator.benchmark_name] = res_dict
+                    pbar.update(1)
+            else:
+                from concurrent.futures import ThreadPoolExecutor, as_completed
+
+                logger.info(
+                    f'Pipelining {len(evaluators)} evaluators with '
+                    f'max_workers={max_workers} (inference of the next dataset '
+                    f'will start while the previous one is still being scored).'
+                )
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    future_to_name = {
+                        executor.submit(ev.eval): ev.benchmark_name
+                        for ev in evaluators
+                    }
+                    for future in as_completed(future_to_name):
+                        name = future_to_name[future]
+                        try:
+                            eval_results[name] = future.result()
+                        except Exception:
+                            logger.error(
+                                f'Evaluator for benchmark "{name}" raised an exception.'
+                            )
+                            raise
+                        finally:
+                            pbar.update(1)
 
     # Make overall report
     try:
