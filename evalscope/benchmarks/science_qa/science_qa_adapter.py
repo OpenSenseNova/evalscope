@@ -66,13 +66,13 @@ class ScienceQAAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         answers_list: List[str] = record['choices']
         content_list: List[Content] = []
         input_text = prompt(question=question, choices=answers_list, template=self.prompt_template)
-        content_list.append(ContentText(text=input_text))
 
         image = record.get('image')
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='png', add_header=True)
             content_list.append(ContentImage(image=image_base64))
 
+        content_list.append(ContentText(text=input_text))
         target = answer_character(record['answer'])
 
         metadata: Dict[str, Any] = {

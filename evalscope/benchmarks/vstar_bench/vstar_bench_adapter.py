@@ -68,13 +68,13 @@ class VstarBenchAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         question: str = record.get('text', '')
         content_list: List[Content] = []
         prompt_text = self.prompt_template.format(question=question).strip()
-        content_list.append(ContentText(text=prompt_text))
 
         image = record.get('image')
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='jpeg', add_header=True)
             content_list.append(ContentImage(image=image_base64))
 
+        content_list.append(ContentText(text=prompt_text))
         target = record.get('label', '')
 
         metadata: Dict[str, Any] = {

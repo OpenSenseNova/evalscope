@@ -70,7 +70,7 @@ class ZeroBenchAdapter(VisionLanguageAdapter):
 
     def record_to_sample(self, record: Dict[str, Any]) -> Sample:
         question = record['question_text']
-        content_list: List[Content] = [ContentText(text=self.prompt_template.format(question=question))]
+        content_list: List[Content] = []
         image = record['question_images_decoded']
         if len(image) > 0:
             for img in image:
@@ -78,7 +78,7 @@ class ZeroBenchAdapter(VisionLanguageAdapter):
                 processed_bytes, fmt = compress_image_to_limit(img['bytes'], 10_000_000)
                 image_base64 = bytes_to_base64(processed_bytes, format=fmt, add_header=True)
                 content_list.append(ContentImage(image=image_base64))
-
+        content_list.append(ContentText(text=self.prompt_template.format(question=question)))
         metadata = {
             'question_id': record['question_id'],
             'question_images': record['question_images'],

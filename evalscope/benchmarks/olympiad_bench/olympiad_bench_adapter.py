@@ -116,7 +116,7 @@ class OlympiadBenchAdapter(VisionLanguageAdapter):
                 content_list.append(ContentImage(image=image_base64))
                 prompt = prompt.replace(f'<image_{i+1}>', f'[image_{i+1}]')  # replace html tag
         # Add text content
-        content_list.insert(0, ContentText(text=prompt))
+        content_list.append(ContentText(text=prompt))
 
         final_answer = record.get('final_answer', [])
         return Sample(

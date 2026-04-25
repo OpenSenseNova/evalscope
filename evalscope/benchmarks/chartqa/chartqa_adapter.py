@@ -77,8 +77,8 @@ class ChartQAAdapter(VisionLanguageAdapter):
         image_base64 = bytes_to_base64(image_data['bytes'], format='png', add_header=True)
 
         content_list: List[Content] = [
-            ContentText(text=OPEN_PROMPT.format(question=question)),
-            ContentImage(image=image_base64)
+            ContentImage(image=image_base64),
+            ContentText(text=OPEN_PROMPT.format(question=question))
         ]
 
         return Sample(

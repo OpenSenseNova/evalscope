@@ -75,7 +75,6 @@ class VisuLogicAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
         question = record.get('question', '')
         content_list: List[Content] = []
         prompt_text = self.prompt_template.format(question=question).strip()
-        content_list.append(ContentText(text=prompt_text))
 
         image = record.get('image')
         if image and isinstance(image, dict):
@@ -84,6 +83,7 @@ class VisuLogicAdapter(VisionLanguageAdapter, MultiChoiceAdapter):
                 image_base64 = bytes_to_base64(image_bytes, format='png', add_header=True)
                 content_list.append(ContentImage(image=image_base64))
 
+        content_list.append(ContentText(text=prompt_text))
         metadata = {
             'id': record['id'],
         }

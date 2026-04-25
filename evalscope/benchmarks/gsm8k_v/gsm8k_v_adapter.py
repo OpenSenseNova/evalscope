@@ -77,7 +77,6 @@ class GSM8KVAdapter(VisionLanguageAdapter):
         content_list: List[Content] = []
         input_text = self.prompt_template.format(question=question).strip()
         target = str(record['answer'])
-        content_list.append(ContentText(text=input_text))
 
         images = record.get('image')
         if images:
@@ -85,6 +84,8 @@ class GSM8KVAdapter(VisionLanguageAdapter):
             for image_value in base64_list:
                 content_list.append(ContentImage(image=f'data:image/jpeg;base64,{image_value}'))
 
+        content_list.append(ContentText(text=input_text))
+        
         return Sample(
             input=[ChatMessageUser(content=content_list)],
             target=target,

@@ -67,13 +67,13 @@ class AOkvqaAdapter(VisionLanguageAdapter):
         answers_list: List[str] = record.get('choices', [])
         content_list: List[Content] = []
         input_text = prompt(question=question, choices=answers_list, template=self.prompt_template)
-        content_list.append(ContentText(text=input_text))
 
         image = record.get('image')
         if image:
             image_base64 = bytes_to_base64(image['bytes'], format='jpeg', add_header=True)
             content_list.append(ContentImage(image=image_base64))
 
+        content_list.append(ContentText(text=input_text))
         target = answer_character(record['correct_choice_idx'])
 
         metadata: Dict[str, Any] = {

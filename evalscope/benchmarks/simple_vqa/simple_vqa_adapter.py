@@ -142,7 +142,7 @@ class SimpleVQAAdapter(VisionLanguageAdapter):
         self._use_llm_judge = True  # Use LLM as a judge by default
 
     def record_to_sample(self, record: Dict[str, Any]) -> Sample:
-        content_list: list[Content] = [ContentText(text=self.prompt_template.format(question=record['question']))]
+        content_list: list[Content] = []
         image_base64 = record['image']
 
         # Process image format
@@ -150,6 +150,7 @@ class SimpleVQAAdapter(VisionLanguageAdapter):
         content_list.append(
             ContentImage(image=f'data:image/{image_format_str.lower()};base64,{processed_image_base64}')
         )
+        content_list.append(ContentText(text=self.prompt_template.format(question=record['question'])))
         return Sample(
             input=[ChatMessageUser(content=content_list)],
             target=record['answer'],

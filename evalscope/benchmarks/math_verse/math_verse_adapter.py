@@ -102,7 +102,6 @@ class MathVerseAdapter(VisionLanguageAdapter):
         else:
             prompt_text = OPEN_PROMPT.format(question=question).strip()
 
-        content_list.append(ContentText(text=prompt_text))
 
         # Append image if exists
         image = record.get('image')
@@ -112,6 +111,8 @@ class MathVerseAdapter(VisionLanguageAdapter):
                 image_base64 = bytes_to_base64(image_bytes, format='png', add_header=True)
                 content_list.append(ContentImage(image=image_base64))
 
+        content_list.append(ContentText(text=prompt_text))
+        
         metadata: Dict[str, Any] = {
             'sample_index': record.get('sample_index'),
             'problem_index': record.get('problem_index'),
